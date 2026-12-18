@@ -1,0 +1,119 @@
+{
+  "id": "home",
+  "name": "My home",
+  "notes": "Sample apartment. Replace with your own measurements (see README).",
+  "wallHeight": 2.5,
+  "wallThickness": 0.1,
+  "rooms": [
+    {
+      "id": "living",
+      "name": "Living room",
+      "x": 0,
+      "z": 0,
+      "width": 5,
+      "depth": 4,
+      "floor": "wood",
+      "floorColor": "#d6ad7e",
+      "doors": [
+        {"wall": "south", "offset": 0.6, "width": 0.9},
+        {"wall": "east", "offset": 1.0, "width": 1.6}
+      ],
+      "furniture": [
+        {"id": "living-rug", "name": "Rug", "type": "rug", "x": 2.2, "z": 1.4, "width": 1.8, "depth": 1.3, "color": "#e8c07a"},
+        {"id": "sofa", "name": "Sofa", "type": "sofa", "x": 2.0, "z": 2.9, "width": 2.2, "depth": 0.9, "height": 0.85, "color": "#7f9c8f"},
+        {"id": "tv-stand", "name": "TV stand", "type": "box", "x": 2.3, "z": 0.1, "width": 1.6, "depth": 0.45, "height": 0.5, "color": "#8a6f52", "notes": "Two drawers, cables in the left one."},
+        {"id": "bookshelf", "name": "Bookshelf", "type": "shelf", "x": 0.2, "z": 0.1, "width": 1.0, "depth": 0.35, "height": 2.0},
+        {"id": "coffee-table", "name": "Coffee table", "type": "round", "x": 2.7, "z": 1.7, "width": 0.8, "depth": 0.8, "height": 0.42, "color": "#a3876a"},
+        {"id": "sideboard", "name": "Sideboard", "type": "box", "x": 4.5, "z": 2.7, "width": 1.2, "depth": 0.45, "height": 0.85, "rotation": 90, "color": "#6f583f"},
+        {"id": "living-plant", "name": "Plant", "type": "plant", "x": 4.35, "z": 0.15, "width": 0.5, "depth": 0.5, "height": 1.3}
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "x": 5,
+      "z": 0,
+      "width": 3,
+      "depth": 4,
+      "floor": "tile",
+      "floorColor": "#ece6da",
+      "doors": [
+        {"wall": "south", "offset": 1.6, "width": 0.8}
+      ],
+      "furniture": [
+        {"id": "counter", "name": "Counter", "type": "box", "x": 0.1, "z": 0.1, "width": 2.8, "depth": 0.6, "height": 0.9, "color": "#cfc8bb"},
+        {"id": "wall-cabinets", "name": "Wall cabinets", "type": "box", "x": 0.1, "z": 0.1, "width": 2.0, "depth": 0.35, "height": 0.7, "elevation": 1.5, "color": "#e9e4da"},
+        {"id": "fridge", "name": "Fridge", "type": "box", "x": 2.3, "z": 0.75, "width": 0.65, "depth": 0.6, "height": 1.85, "color": "#f2f2f0", "rotation": 90},
+        {"id": "pantry", "name": "Pantry", "type": "box", "x": 2.45, "z": 1.5, "width": 0.9, "depth": 0.45, "height": 2.1, "color": "#d9c7a8", "rotation": 90},
+        {"id": "dining-table", "name": "Dining table", "type": "table", "x": 0.4, "z": 2.0, "width": 1.4, "depth": 0.8, "height": 0.75, "color": "#a3876a"}
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "Hall",
+      "x": 0,
+      "z": 4,
+      "width": 2,
+      "depth": 3.5,
+      "floor": "wood",
+      "floorColor": "#c79c70",
+      "doors": [
+        {"wall": "east", "offset": 1.2, "width": 0.9},
+        {"wall": "south", "offset": 0.5, "width": 1.0}
+      ],
+      "furniture": [
+        {"id": "hall-rug", "name": "Doormat", "type": "rug", "x": 0.5, "z": 2.7, "width": 1.0, "depth": 0.6, "color": "#a9b98f"},
+        {"id": "shoe-cabinet", "name": "Shoe cabinet", "type": "box", "x": 0.05, "z": 1.0, "width": 1.2, "depth": 0.35, "height": 1.0, "color": "#8a6f52", "rotation": 270},
+        {"id": "coat-rack", "name": "Coat rack", "type": "round", "x": 1.5, "z": 2.9, "width": 0.4, "depth": 0.4, "height": 1.8, "color": "#6f583f"}
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "x": 2,
+      "z": 4,
+      "width": 4,
+      "depth": 3.5,
+      "floor": "carpet",
+      "floorColor": "#e9dccb",
+      "doors": [
+        {"wall": "east", "offset": 2.3, "width": 0.8}
+      ],
+      "furniture": [
+        {"id": "bed", "name": "Bed", "type": "bed", "x": 1.0, "z": 1.3, "width": 1.6, "depth": 2.0, "height": 0.55, "color": "#e8a9a0"},
+        {"id": "wardrobe", "name": "Wardrobe", "type": "box", "x": 0.5, "z": 0.1, "width": 2.0, "depth": 0.6, "height": 2.2, "color": "#d9c7a8", "notes": "Winter clothes on the top shelf."},
+        {"id": "nightstand", "name": "Nightstand", "type": "box", "x": 2.7, "z": 1.35, "width": 0.45, "depth": 0.4, "height": 0.55, "color": "#a3876a"},
+        {"id": "desk", "name": "Desk", "type": "table", "x": 3.2, "z": 0.1, "width": 0.7, "depth": 1.2, "height": 0.75, "color": "#cdb894"},
+        {"id": "bedroom-plant", "name": "Plant", "type": "plant", "x": 0.15, "z": 2.9, "width": 0.4, "depth": 0.4, "height": 0.9}
+      ]
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "x": 6,
+      "z": 4,
+      "width": 2,
+      "depth": 2,
+      "floor": "tile",
+      "floorColor": "#cfe3e6",
+      "furniture": [
+        {"id": "sink-cabinet", "name": "Sink cabinet", "type": "box", "x": 0.1, "z": 1.0, "width": 0.8, "depth": 0.45, "height": 0.85, "color": "#f2f2f0", "rotation": 270},
+        {"id": "mirror-cabinet", "name": "Mirror cabinet", "type": "box", "x": 0.05, "z": 1.05, "width": 0.7, "depth": 0.15, "height": 0.6, "elevation": 1.3, "color": "#c9d6db", "rotation": 270}
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "Storage room",
+      "x": 6,
+      "z": 6,
+      "width": 2,
+      "depth": 1.5,
+      "floor": "plain",
+      "floorColor": "#cdbfa6",
+      "furniture": [
+        {"id": "shelving-a", "name": "Shelving A", "type": "shelf", "x": 0.6, "z": 0.05, "width": 1.3, "depth": 0.45, "height": 2.0},
+        {"id": "shelving-b", "name": "Shelving B", "type": "shelf", "x": 1.5, "z": 0.6, "width": 0.85, "depth": 0.45, "height": 2.0, "rotation": 90}
+      ]
+    }
+  ]
+}

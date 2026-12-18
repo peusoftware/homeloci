@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HomeLoci: My home</title>
+  <meta name="theme-color" content="#f6f1e9">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport" class="viewport"></div>
+
+  <header class="bar">
+    <a class="brand" href="./" title="HomeLoci home"><img src="assets/icon.svg" alt="HomeLoci" width="32" height="32"></a>
+    <h1 id="house-name" class="house-name">Loading…</h1>
+    <div class="bar-actions">
+      <button id="btn-walls" class="chip" type="button" aria-pressed="false" title="Show all walls at full height">Walls</button>
+      <button id="btn-overview" class="chip" type="button" title="Show the whole home (or double-tap the background)">⌂ Center</button>
+      <button id="btn-rooms" class="chip chip-dark" type="button">Rooms</button>
+    </div>
+  </header>
+
+  <div id="hint" class="hint" hidden role="status"></div>
+
+  <button id="fab" class="fab" type="button"><span aria-hidden="true">+</span> Add space</button>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+
+  <aside id="panel" class="panel" hidden aria-live="polite">
+    <div class="panel-grip" aria-hidden="true"></div>
+    <button id="panel-close" class="panel-close" type="button" aria-label="Close">×</button>
+    <nav id="crumbs" class="crumbs" aria-label="Location"></nav>
+    <div id="panel-body"></div>
+  </aside>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
