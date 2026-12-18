@@ -20,7 +20,27 @@ h1, h2 { line-height: 1.15; margin: 0; }
   padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
 }
 
-.lang-bar { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 16px; }
+.lang-bar {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); right: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.account { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.account img { width: 28px; height: 28px; border-radius: 50%; }
+.account .link-btn {
+  font: inherit; color: var(--muted, #6b6258); background: none; border: 0; padding: 0;
+  text-decoration: underline; cursor: pointer;
+}
+.signin { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 24px; }
+.btn-google {
+  display: inline-flex; align-items: center; gap: 12px; font: inherit; font-weight: 600;
+  color: #1f1f1f; background: #fff; border: 1px solid #dadce0; border-radius: 999px;
+  padding: 12px 22px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.btn-google:hover { background: #f7f8f8; }
+.btn-google:disabled { opacity: .6; cursor: wait; }
+.signin-note { margin: 0; font-size: .85rem; color: var(--muted, #6b6258); text-align: center; max-width: 30ch; }
+.signin-msg { margin: 0; font-size: .85rem; color: #b3261e; text-align: center; max-width: 40ch; }
+.signin-msg:empty { display: none; }
 .lang-select {
   font: inherit; font-size: .85rem; color: var(--ink); background: var(--card);
   border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; cursor: pointer;
@@ -108,3 +128,6 @@ h1, h2 { line-height: 1.15; margin: 0; }
   .places { grid-template-columns: 1fr 1fr; gap: 10px; }
   .place-new { min-height: 160px; }
 }
+
+/* the hidden attribute wins over display rules above */
+[hidden] { display: none !important; }

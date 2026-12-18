@@ -10,6 +10,11 @@ export const LANGS = [
 
 const DICT = {
   en: {
+    'auth.google': 'Continue with Google',
+    'auth.note': 'Your places are saved to your account and only you can see them.',
+    'auth.signOut': 'Sign out',
+    'auth.failed': 'Could not sign in. Please try again.',
+    'auth.notConfigured': 'Sign-in is not set up yet.',
     'meta.title': 'HomeLoci: Your home, as a memory palace',
     slogan: 'Your home, as a memory palace.',
     lede: 'Remember where things are by placing them in rooms you already know.',
@@ -211,6 +216,11 @@ const DICT = {
   },
 
   pt: {
+    'auth.google': 'Continuar com o Google',
+    'auth.note': 'Seus lugares ficam salvos na sua conta e só você pode vê-los.',
+    'auth.signOut': 'Sair',
+    'auth.failed': 'Não deu para entrar. Tente de novo.',
+    'auth.notConfigured': 'O login ainda não foi configurado.',
     'meta.title': 'HomeLoci: Sua casa, como um palácio da memória',
     slogan: 'Sua casa, como um palácio da memória.',
     lede: 'Lembre onde cada coisa está guardando-a em cômodos que você já conhece.',
@@ -412,6 +422,11 @@ const DICT = {
   },
 
   es: {
+    'auth.google': 'Continuar con Google',
+    'auth.note': 'Tus lugares se guardan en tu cuenta y solo tú puedes verlos.',
+    'auth.signOut': 'Cerrar sesión',
+    'auth.failed': 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+    'auth.notConfigured': 'El inicio de sesión aún no está configurado.',
     'meta.title': 'HomeLoci: Tu casa, como un palacio de la memoria',
     slogan: 'Tu casa, como un palacio de la memoria.',
     lede: 'Recuerda dónde está cada cosa colocándola en habitaciones que ya conoces.',

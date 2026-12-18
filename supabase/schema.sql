@@ -13,6 +13,10 @@ create table if not exists public.places (
 
 alter table public.places enable row level security;
 
+-- The Data API only reaches tables it is granted; signed-in users get this one.
+grant select, insert, update, delete on public.places to authenticated;
+revoke all on public.places from anon;
+
 drop policy if exists "own places: read"   on public.places;
 drop policy if exists "own places: insert" on public.places;
 drop policy if exists "own places: update" on public.places;

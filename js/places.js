@@ -2,10 +2,13 @@
 import { listHouses, saveHouse, getHouse } from './store.js';
 import { PLACE_TYPES, starterHouse, uid } from './model.js';
 import { t, translatePage, languagePicker } from './i18n.js';
+import { configured, getUser, signInWithGoogle, signOut, displayName, avatarURL } from './auth.js';
+import { adoptDevicePlaces } from './store.js';
 
 translatePage();
 document.title = t('meta.title');
 document.getElementById('lang-bar').append(languagePicker('lang-select'));
+const $id = id => document.getElementById(id);
 
 const grid = document.getElementById('places');
 const dialog = document.getElementById('new-place');
@@ -157,6 +160,53 @@ form.addEventListener('submit', async e => {
   location.href = link(id);
 });
 
-render();
+boot();
 // coming back with the browser's back button: show fresh numbers
-window.addEventListener('pageshow', e => { if (e.persisted) render(); });
+window.addEventListener('pageshow', e => { if (e.persisted && signedIn) render(); });
+
+// ---------- account ----------
+
+let signedIn = false;
+
+async function boot() {
+  const msg = $id('signin-msg');
+  const btn = $id('btn-google');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try { await signInWithGoogle(); } catch (err) {
+      console.error(err);
+      msg.textContent = t('auth.failed');
+      btn.disabled = false;
+    }
+  });
+  if (!configured) {
+    $id('signin').hidden = false;
+    btn.disabled = true;
+    msg.textContent = t('auth.notConfigured');
+    return;
+  }
+  const user = await getUser();
+  if (!user) {
+    $id('signin').hidden = false;
+    const err = new URLSearchParams(location.search).get('error_description');
+    if (err) msg.textContent = t('auth.failed');
+    return;
+  }
+  signedIn = true;
+  history.replaceState(null, '', location.pathname); // drop the sign-in code from the address
+  showAccount(user);
+  $id('places-section').hidden = false;
+  try { await adoptDevicePlaces(); } catch (err) { console.error(err); }
+  render();
+}
+
+function showAccount(user) {
+  const box = $id('account');
+  const pic = avatarURL(user);
+  const img = pic ? Object.assign(document.createElement('img'), { src: pic, alt: '', referrerPolicy: 'no-referrer' }) : '';
+  const out = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn', textContent: t('auth.signOut') });
+  out.addEventListener('click', signOut);
+  box.replaceChildren(...[img, out].filter(Boolean));
+  box.title = displayName(user);
+  box.hidden = false;
+}

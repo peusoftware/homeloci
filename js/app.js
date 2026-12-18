@@ -12,6 +12,7 @@ import {
 import {
   el, button, field, textInput, textArea, numberInput, select, colorInput, checkbox, num, row, segmented,
 } from './ui.js';
+import { getUser, signOut } from './auth.js';
 import { t as tr, fmt, translatePage, languagePicker } from './i18n.js';
 
 translatePage();
@@ -351,6 +352,7 @@ function showHouse({ frame = true, rename = false } = {}) {
         button(tr('house.loadSample'), 'link', loadSample),
         button(tr('house.startOver'), 'link danger', startOver),
         button(tr('house.deletePlace'), 'link danger', removePlace),
+        button(tr('auth.signOut'), 'link', signOut),
         languagePicker('lang-select'),
       )),
   ));
@@ -1239,6 +1241,7 @@ function toast(text, ms = 2800) {
 // ---------- start ----------
 
 async function start() {
+  if (!(await getUser())) return location.replace('./');
   let stored = null;
   try {
     stored = await getHouse(placeId);
