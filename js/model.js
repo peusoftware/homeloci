@@ -1,41 +1,42 @@
 // Presets and the geometry rules for placing spaces next to each other.
+import { t } from './i18n.js';
 
 export const SPACE_TYPES = [
-  { kind: 'entrance', label: 'Entrance', icon: '🚪', width: 2, depth: 2, floor: 'wood', floorColor: '#c79c70' },
-  { kind: 'living', label: 'Living room', icon: '🛋️', width: 4.5, depth: 4, floor: 'wood', floorColor: '#d6ad7e' },
-  { kind: 'bedroom', label: 'Bedroom', icon: '🛏️', width: 3.5, depth: 3.5, floor: 'carpet', floorColor: '#e9dccb' },
-  { kind: 'kitchen', label: 'Kitchen', icon: '🍳', width: 3, depth: 3.5, floor: 'tile', floorColor: '#ece6da' },
-  { kind: 'bathroom', label: 'Bathroom', icon: '🛁', width: 2, depth: 2.2, floor: 'tile', floorColor: '#cfe3e6' },
-  { kind: 'hallway', label: 'Hallway', icon: '🚶', width: 1.2, depth: 3.5, floor: 'wood', floorColor: '#c79c70' },
-  { kind: 'dining', label: 'Dining room', icon: '🍽️', width: 3.5, depth: 3, floor: 'wood', floorColor: '#d6ad7e' },
-  { kind: 'office', label: 'Office', icon: '💻', width: 3, depth: 3, floor: 'wood', floorColor: '#d9b48a' },
-  { kind: 'laundry', label: 'Laundry', icon: '🧺', width: 2, depth: 2, floor: 'tile', floorColor: '#dfe3e0' },
-  { kind: 'storage', label: 'Storage room', icon: '📦', width: 2, depth: 1.8, floor: 'plain', floorColor: '#cdbfa6' },
-  { kind: 'garage', label: 'Garage', icon: '🚗', width: 3.2, depth: 5.5, floor: 'plain', floorColor: '#bfbab0' },
-  { kind: 'leisure', label: 'Leisure area', icon: '🌳', width: 5, depth: 4, floor: 'grass', floorColor: '#9cc27f', outdoor: true },
-  { kind: 'balcony', label: 'Balcony', icon: '🌿', width: 3, depth: 1.5, floor: 'stone', floorColor: '#d8cfc2', outdoor: true },
-  { kind: 'room', label: 'Other space', icon: '✏️', width: 3, depth: 3, floor: 'wood', floorColor: '#d9b48a' },
+  { kind: 'entrance', label: t('space.entrance'), icon: '🚪', width: 2, depth: 2, floor: 'wood', floorColor: '#c79c70' },
+  { kind: 'living', label: t('space.living'), icon: '🛋️', width: 4.5, depth: 4, floor: 'wood', floorColor: '#d6ad7e' },
+  { kind: 'bedroom', label: t('space.bedroom'), icon: '🛏️', width: 3.5, depth: 3.5, floor: 'carpet', floorColor: '#e9dccb' },
+  { kind: 'kitchen', label: t('space.kitchen'), icon: '🍳', width: 3, depth: 3.5, floor: 'tile', floorColor: '#ece6da' },
+  { kind: 'bathroom', label: t('space.bathroom'), icon: '🛁', width: 2, depth: 2.2, floor: 'tile', floorColor: '#cfe3e6' },
+  { kind: 'hallway', label: t('space.hallway'), icon: '🚶', width: 1.2, depth: 3.5, floor: 'wood', floorColor: '#c79c70' },
+  { kind: 'dining', label: t('space.dining'), icon: '🍽️', width: 3.5, depth: 3, floor: 'wood', floorColor: '#d6ad7e' },
+  { kind: 'office', label: t('space.office'), icon: '💻', width: 3, depth: 3, floor: 'wood', floorColor: '#d9b48a' },
+  { kind: 'laundry', label: t('space.laundry'), icon: '🧺', width: 2, depth: 2, floor: 'tile', floorColor: '#dfe3e0' },
+  { kind: 'storage', label: t('space.storage'), icon: '📦', width: 2, depth: 1.8, floor: 'plain', floorColor: '#cdbfa6' },
+  { kind: 'garage', label: t('space.garage'), icon: '🚗', width: 3.2, depth: 5.5, floor: 'plain', floorColor: '#bfbab0' },
+  { kind: 'leisure', label: t('space.leisure'), icon: '🌳', width: 5, depth: 4, floor: 'grass', floorColor: '#9cc27f', outdoor: true },
+  { kind: 'balcony', label: t('space.balcony'), icon: '🌿', width: 3, depth: 1.5, floor: 'stone', floorColor: '#d8cfc2', outdoor: true },
+  { kind: 'room', label: t('space.room'), icon: '✏️', width: 3, depth: 3, floor: 'wood', floorColor: '#d9b48a' },
 ];
 
 export const spaceType = kind => SPACE_TYPES.find(t => t.kind === kind) || SPACE_TYPES.at(-1);
 
 export const FURNITURE_PRESETS = [
-  { key: 'wardrobe', label: 'Wardrobe', icon: '🚪', type: 'box', width: 1.6, depth: 0.6, height: 2.1, color: '#d9c7a8' },
-  { key: 'cabinet', label: 'Cabinet', icon: '🗄️', type: 'box', width: 0.8, depth: 0.45, height: 0.9 },
-  { key: 'drawers', label: 'Chest of drawers', icon: '🧷', type: 'box', width: 0.9, depth: 0.45, height: 0.85, color: '#b08d6a' },
-  { key: 'bookshelf', label: 'Bookshelf', icon: '📚', type: 'shelf', width: 0.9, depth: 0.35, height: 1.9 },
-  { key: 'shelving', label: 'Shelving', icon: '🧰', type: 'shelf', width: 1.2, depth: 0.45, height: 1.9, color: '#8a8f96' },
-  { key: 'counter', label: 'Counter', icon: '🍳', type: 'box', width: 2, depth: 0.6, height: 0.9, color: '#cfc8bb' },
-  { key: 'fridge', label: 'Fridge', icon: '🧊', type: 'box', width: 0.65, depth: 0.65, height: 1.8, color: '#f2f2f0' },
-  { key: 'table', label: 'Table', icon: '🪑', type: 'table', width: 1.4, depth: 0.8, height: 0.75 },
-  { key: 'desk', label: 'Desk', icon: '💻', type: 'table', width: 1.2, depth: 0.6, height: 0.75, color: '#cdb894' },
-  { key: 'round-table', label: 'Round table', icon: '⭕', type: 'round', width: 0.9, depth: 0.9, height: 0.75 },
-  { key: 'bed', label: 'Double bed', icon: '🛏️', type: 'bed', width: 1.6, depth: 2.0, height: 0.55 },
-  { key: 'single-bed', label: 'Single bed', icon: '🛌', type: 'bed', width: 0.9, depth: 1.9, height: 0.55, color: '#a9c4d8' },
-  { key: 'sofa', label: 'Sofa', icon: '🛋️', type: 'sofa', width: 2, depth: 0.9, height: 0.85 },
-  { key: 'plant', label: 'Plant', icon: '🪴', type: 'plant', width: 0.5, depth: 0.5, height: 1.2 },
-  { key: 'rug', label: 'Rug', icon: '🟫', type: 'rug', width: 1.8, depth: 1.2, height: 0.02 },
-  { key: 'other', label: 'Other', icon: '✏️', type: 'box', width: 0.8, depth: 0.5, height: 0.8 },
+  { key: 'wardrobe', label: t('preset.wardrobe'), icon: '🚪', type: 'box', width: 1.6, depth: 0.6, height: 2.1, color: '#d9c7a8' },
+  { key: 'cabinet', label: t('preset.cabinet'), icon: '🗄️', type: 'box', width: 0.8, depth: 0.45, height: 0.9 },
+  { key: 'drawers', label: t('preset.drawers'), icon: '🧷', type: 'box', width: 0.9, depth: 0.45, height: 0.85, color: '#b08d6a' },
+  { key: 'bookshelf', label: t('preset.bookshelf'), icon: '📚', type: 'shelf', width: 0.9, depth: 0.35, height: 1.9 },
+  { key: 'shelving', label: t('preset.shelving'), icon: '🧰', type: 'shelf', width: 1.2, depth: 0.45, height: 1.9, color: '#8a8f96' },
+  { key: 'counter', label: t('preset.counter'), icon: '🍳', type: 'box', width: 2, depth: 0.6, height: 0.9, color: '#cfc8bb' },
+  { key: 'fridge', label: t('preset.fridge'), icon: '🧊', type: 'box', width: 0.65, depth: 0.65, height: 1.8, color: '#f2f2f0' },
+  { key: 'table', label: t('preset.table'), icon: '🪑', type: 'table', width: 1.4, depth: 0.8, height: 0.75 },
+  { key: 'desk', label: t('preset.desk'), icon: '💻', type: 'table', width: 1.2, depth: 0.6, height: 0.75, color: '#cdb894' },
+  { key: 'round-table', label: t('preset.round-table'), icon: '⭕', type: 'round', width: 0.9, depth: 0.9, height: 0.75 },
+  { key: 'bed', label: t('preset.bed'), icon: '🛏️', type: 'bed', width: 1.6, depth: 2.0, height: 0.55 },
+  { key: 'single-bed', label: t('preset.single-bed'), icon: '🛌', type: 'bed', width: 0.9, depth: 1.9, height: 0.55, color: '#a9c4d8' },
+  { key: 'sofa', label: t('preset.sofa'), icon: '🛋️', type: 'sofa', width: 2, depth: 0.9, height: 0.85 },
+  { key: 'plant', label: t('preset.plant'), icon: '🪴', type: 'plant', width: 0.5, depth: 0.5, height: 1.2 },
+  { key: 'rug', label: t('preset.rug'), icon: '🟫', type: 'rug', width: 1.8, depth: 1.2, height: 0.02 },
+  { key: 'other', label: t('preset.other'), icon: '✏️', type: 'box', width: 0.8, depth: 0.5, height: 0.8 },
 ];
 
 export const SIDES = ['north', 'east', 'south', 'west'];
@@ -101,15 +102,15 @@ export function freeSide(n, w, d, rooms, align = 'start') {
 }
 
 export const PLACE_TYPES = [
-  { icon: '🏠', label: 'Home' },
-  { icon: '💼', label: 'Office' },
-  { icon: '👵', label: 'Family house' },
-  { icon: '🏖️', label: 'Vacation house' },
-  { icon: '📦', label: 'Storage unit' },
-  { icon: '✏️', label: 'Other' },
-];
+  { key: 'home', icon: '🏠' },
+  { key: 'office', icon: '💼' },
+  { key: 'family', icon: '👵' },
+  { key: 'vacation', icon: '🏖️' },
+  { key: 'storage', icon: '📦' },
+  { key: 'other', icon: '✏️' },
+].map(p => ({ ...p, label: t(`place.${p.key}`) }));
 
-export function emptyHouse({ id = 'home', name = 'My home', icon = '🏠' } = {}) {
+export function emptyHouse({ id = 'home', name = t('myHome'), icon = '🏠' } = {}) {
   return { id, name, icon, notes: '', wallHeight: 2.5, wallThickness: 0.1, rooms: [] };
 }
 

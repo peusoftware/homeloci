@@ -16,43 +16,44 @@
   <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
+  <div class="lang-bar" id="lang-bar"></div>
   <main class="wrap">
     <header class="hero">
       <img src="assets/icon.svg" alt="" width="56" height="56">
       <h1>HomeLoci</h1>
-      <p class="slogan">Your home, as a memory palace.</p>
-      <p class="lede">Remember where things are by placing them in rooms you already know.</p>
+      <p class="slogan" data-i18n="slogan">Your home, as a memory palace.</p>
+      <p class="lede" data-i18n="lede">Remember where things are by placing them in rooms you already know.</p>
     </header>
 
     <section aria-labelledby="places-title">
-      <h2 id="places-title" class="section-title">Your places</h2>
+      <h2 id="places-title" class="section-title" data-i18n="places.title">Your places</h2>
       <div id="places" class="places"></div>
     </section>
 
     <details class="why">
-      <summary>Why HomeLoci?</summary>
+      <summary data-i18n="why.title">Why HomeLoci?</summary>
       <ul>
-        <li>🧠 The <em>method of loci</em>: memory works best by place.</li>
-        <li>🔎 Search lights up the exact shelf and box.</li>
-        <li>📱 Tap an NFC tag on a box to see what's inside.</li>
+        <li data-i18n="why.1"></li>
+        <li data-i18n="why.2"></li>
+        <li data-i18n="why.3"></li>
       </ul>
     </details>
   </main>
 
   <dialog id="new-place" class="dialog">
     <form method="dialog" id="new-place-form">
-      <h2>New place</h2>
+      <h2 data-i18n="dialog.title">New place</h2>
       <label class="field">
-        <span>Name</span>
-        <input id="np-name" class="input" required maxlength="40" placeholder="Mom's house">
+        <span data-i18n="dialog.name">Name</span>
+        <input id="np-name" class="input" required maxlength="40" data-i18n-placeholder="dialog.namePlaceholder">
       </label>
       <div class="field">
-        <span>Kind</span>
+        <span data-i18n="dialog.kind">Kind</span>
         <div id="np-kinds" class="kinds"></div>
       </div>
       <div class="dialog-actions">
-        <button type="button" class="btn btn-ghost" id="np-cancel">Cancel</button>
-        <button type="submit" class="btn">Create</button>
+        <button type="button" class="btn btn-ghost" id="np-cancel" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn" data-i18n="dialog.create">Create</button>
       </div>
     </form>
   </dialog>

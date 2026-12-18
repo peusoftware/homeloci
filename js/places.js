@@ -1,6 +1,11 @@
 // Start page: one card per place (home, office, mom's house…) and a card to add a new one.
 import { listHouses, saveHouse } from './store.js';
 import { PLACE_TYPES, starterHouse, uid } from './model.js';
+import { t, translatePage, languagePicker } from './i18n.js';
+
+translatePage();
+document.title = t('meta.title');
+document.getElementById('lang-bar').append(languagePicker('lang-select'));
 
 const grid = document.getElementById('places');
 const dialog = document.getElementById('new-place');
@@ -21,7 +26,7 @@ async function render() {
   }
   places.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
   // first visit: the home exists as soon as it is opened
-  if (!places.length) places = [{ id: 'home', name: 'My home', icon: '🏠', rooms: [], fresh: true }];
+  if (!places.length) places = [{ id: 'home', name: t('myHome'), icon: '🏠', rooms: [], fresh: true }];
 
   grid.replaceChildren(...places.map(card), newCard());
 }
@@ -38,8 +43,8 @@ function card(p) {
   const info = document.createElement('div');
   info.className = 'place-info';
   info.innerHTML = '<div class="place-name"></div><div class="place-meta"></div>';
-  info.firstChild.textContent = `${p.icon || '🏠'} ${p.name || 'Untitled'}`;
-  info.lastChild.textContent = p.fresh ? 'Tap to start' : `${plural(spaces, 'space')} · ${plural(pieces, 'piece')}`;
+  info.firstChild.textContent = `${p.icon || '🏠'} ${p.name || t('places.untitled')}`;
+  info.lastChild.textContent = p.fresh ? t('places.tapToStart') : `${t('spaces', { n: spaces })} · ${t('pieces', { n: pieces })}`;
   a.append(art, info);
   return a;
 }
@@ -48,7 +53,9 @@ function newCard() {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'place place-new';
-  b.innerHTML = '<span class="plus" aria-hidden="true">+</span><strong>New place</strong><span>Office, family house…</span>';
+  b.innerHTML = '<span class="plus" aria-hidden="true">+</span><strong></strong><span></span>';
+  b.children[1].textContent = t('places.new');
+  b.children[2].textContent = t('places.newHint');
   b.addEventListener('click', openDialog);
   return b;
 }
@@ -73,7 +80,6 @@ function plan(rooms) {
   return svg;
 }
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // ---------- new place ----------
 
@@ -86,18 +92,18 @@ function openDialog() {
 }
 
 function drawKinds() {
-  kinds.replaceChildren(...PLACE_TYPES.map(t => {
+  kinds.replaceChildren(...PLACE_TYPES.map(pt => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'kind';
-    b.setAttribute('aria-pressed', String(t === kind));
+    b.setAttribute('aria-pressed', String(pt === kind));
     b.innerHTML = '<span></span>';
-    b.firstChild.textContent = t.icon;
-    b.append(t.label);
+    b.firstChild.textContent = pt.icon;
+    b.append(pt.label);
     b.addEventListener('click', () => {
       const prevDefault = !nameIn.value || PLACE_TYPES.some(x => x.label === nameIn.value);
-      kind = t;
-      if (prevDefault && t.label !== 'Other') nameIn.value = t.label;
+      kind = pt;
+      if (prevDefault && pt.key !== 'other') nameIn.value = pt.label;
       drawKinds();
     });
     return b;
@@ -114,7 +120,7 @@ form.addEventListener('submit', async e => {
     await saveHouse(starterHouse({ id, name, icon: kind.icon }));
   } catch (err) {
     console.error(err);
-    alert('This browser is not letting HomeLoci save.');
+    alert(t('dialog.cantSave'));
     return;
   }
   location.href = link(id);

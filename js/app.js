@@ -9,6 +9,9 @@ import {
 import {
   el, button, field, textInput, textArea, numberInput, select, colorInput, checkbox, num, row, segmented,
 } from './ui.js';
+import { t as tr, fmt, translatePage, languagePicker } from './i18n.js';
+
+translatePage();
 
 const $ = sel => document.querySelector(sel);
 const els = {
@@ -64,7 +67,7 @@ async function handleDragEnd({ kind, id, x, z }) {
     const r = findRoom(next, id);
     const hits = overlapping({ ...r, x, z }, house.rooms, id);
     if (hits.length) {
-      toast(`That spot overlaps “${hits[0].name}”.`);
+      toast(tr('toast.overlapSpot', { name: hits[0].name }));
       viewer.load(house, { keepCamera: true });
       return;
     }
@@ -100,7 +103,7 @@ async function commit(next, { reframe = false } = {}) {
     try { await saveHouse(house); } catch (err) {
       canSave = false;
       console.error(err);
-      toast('Could not save in this browser. Changes will be lost when you close the page.', 5000);
+      toast(tr('toast.saveFailed'), 5000);
     }
   }
   return true;
@@ -149,7 +152,7 @@ function refreshMarkers() {
   const targets = current.view === 'room' ? [index.rooms.get(current.id)].filter(Boolean) : house.rooms;
   viewer.setMarkers(targets.flatMap(r => freeSpots(r, house.rooms).map(s => ({
     x: s.x, z: s.z,
-    title: `Add a space ${s.side} of ${r.name}`,
+    title: tr('marker.title', { side: tr(`side.${s.side}`), name: r.name }),
     onClick: () => addSpace({ nextTo: r.id, side: s.side }),
   }))));
 }
@@ -168,8 +171,7 @@ const title = text => el('h2', 'panel-title', text);
 const notes = text => (text ? el('p', 'notes', text) : null);
 const sub = text => el('h3', 'list-title', text);
 const actions = (...b) => el('div', 'actions', ...b);
-const size = o => `${o.width} × ${o.depth} m`;
-const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const size = o => `${fmt(o.width)} × ${fmt(o.depth)} m`;
 
 function list(items, empty) {
   if (!items.length) return el('p', 'empty', empty);
@@ -197,33 +199,34 @@ function showHouse() {
   viewer.select(null);
   const nodes = [title(`${house.icon} ${house.name}`), notes(house.notes)];
   if (house.rooms.length === 1 && !house.rooms[0].furniture.length) {
-    nodes.push(el('p', 'empty-card welcome', 'Tap a ', el('span', 'plus-chip', '+'), ' to add the next space.'));
+    nodes.push(el('p', 'empty-card welcome', tr('house.welcomeBefore'), el('span', 'plus-chip', '+'), tr('house.welcomeAfter')));
   }
   if (!house.rooms.length) {
-    nodes.push(actions(button('+ Add the entrance', 'btn btn-primary', () => addSpace({ kind: 'entrance' }))));
+    nodes.push(actions(button(tr('house.addEntrance'), 'btn btn-primary', () => addSpace({ kind: 'entrance' }))));
   } else {
     nodes.push(
-      sub('Spaces'),
+      sub(tr('house.spaces')),
       list(house.rooms.map(r => ({
         icon: spaceType(r.kind).icon,
         label: r.name,
-        meta: count(r.furniture.length, 'piece', 'pieces'),
+        meta: tr('pieces', { n: r.furniture.length }),
         onClick: () => showRoom(r.id, { fly: true }),
       }))),
-      actions(button('+ Add space', 'btn btn-primary', () => addSpace())),
+      actions(button(tr('house.addSpace'), 'btn btn-primary', () => addSpace())),
     );
   }
   nodes.push(el('div', 'more',
-    el('a', 'link', '← All places'),
-    button('Edit', 'link', editHouse),
+    el('a', 'link', tr('house.allPlaces')),
+    button(tr('edit'), 'link', editHouse),
     el('details', 'more-menu',
-      el('summary', 'link', 'More'),
+      el('summary', 'link', tr('more')),
       el('div', 'more-items',
-        house.rooms.length ? button('Export', 'link', exportHouse) : null,
-        button('Import', 'link', () => els.file.click()),
-        button('Load the sample home', 'link', loadSample),
-        button('Start over', 'link danger', startOver),
-        button('Delete this place', 'link danger', removePlace),
+        house.rooms.length ? button(tr('house.export'), 'link', exportHouse) : null,
+        button(tr('house.import'), 'link', () => els.file.click()),
+        button(tr('house.loadSample'), 'link', loadSample),
+        button(tr('house.startOver'), 'link danger', startOver),
+        button(tr('house.deletePlace'), 'link danger', removePlace),
+        languagePicker('lang-select'),
       )),
   ));
   nodes.at(-1).firstChild.href = './';
@@ -240,18 +243,18 @@ function showRoom(id, { fly = false } = {}) {
     title(r.name),
     el('p', 'meta', `${t.icon} ${t.label} · ${size(r)}`),
     notes(r.notes),
-    sub('Furniture'),
+    sub(tr('room.furniture')),
     list(r.furniture.map(f => ({
       label: f.name,
-      meta: 'No boxes yet',
+      meta: tr('room.noBoxesYet'),
       onClick: () => showFurniture(f.id, { fly: true }),
-    })), 'Nothing here yet. Add the furniture where you keep things.'),
+    })), tr('room.empty')),
     actions(
-      button('+ Add furniture', 'btn btn-primary', () => addFurniture(id)),
-      button('Edit', 'btn', () => editRoom(id)),
-      moveButton({ kind: 'room', id }, 'Move space'),
+      button(tr('room.addFurniture'), 'btn btn-primary', () => addFurniture(id)),
+      button(tr('edit'), 'btn', () => editRoom(id)),
+      moveButton({ kind: 'room', id }, tr('room.move')),
     ),
-    el('div', 'more', button('+ Add a space next to this one', 'link', () => addSpace({ nextTo: id }))),
+    el('div', 'more', button(tr('room.addNext'), 'link', () => addSpace({ nextTo: id }))),
   ], { view: 'room', id });
   if (fly) viewer.focusRoom(id);
 }
@@ -263,14 +266,14 @@ function showFurniture(id, { fly = false, move = false } = {}) {
   viewer.select(id);
   render([homeCrumb(), roomCrumb(r), { label: f.name }], [
     title(f.name),
-    el('p', 'meta', `${size(f)} · ${f.height} m high`),
+    el('p', 'meta', `${size(f)} · ${tr('furn.high', { h: fmt(f.height) })}`),
     notes(f.notes),
-    sub('Boxes'),
-    el('p', 'empty', 'No boxes here yet.'),
+    sub(tr('furn.boxes')),
+    el('p', 'empty', tr('furn.noBoxes')),
     actions(
-      button('Edit', 'btn', () => editFurniture(id)),
-      moveButton({ kind: 'furniture', id }, 'Move'),
-      button('Rotate ↻', 'btn', () => rotateFurniture(id)),
+      button(tr('edit'), 'btn', () => editFurniture(id)),
+      moveButton({ kind: 'furniture', id }, tr('furn.move')),
+      button(tr('furn.rotate'), 'btn', () => rotateFurniture(id)),
     ),
   ], { view: 'furniture', id });
   if (fly) viewer.focusFurniture(id);
@@ -291,14 +294,14 @@ function setMoving(target) {
   viewer.setDraggable(target);
   for (const b of document.querySelectorAll('[data-move-for]')) {
     const on = !!target && b.dataset.moveFor === target.id;
-    b.textContent = on ? 'Done' : b.dataset.label;
+    b.textContent = on ? tr('done') : b.dataset.label;
     b.classList.toggle('btn-on', on);
   }
   refreshMarkers();
   if (target) {
     toast(target.kind === 'room'
-      ? 'Drag the space. It snaps to the edges of the others.'
-      : 'Drag it on the floor. It snaps to the walls.', 4000);
+      ? tr('toast.dragSpace')
+      : tr('toast.dragFurniture'), 4000);
   }
 }
 
@@ -311,10 +314,10 @@ function addSpace({ kind, nextTo, side } = {}) {
   const cancel = () => (nextTo ? showRoom(nextTo) : showHouse());
 
   if (!kind) {
-    render([homeCrumb(), { label: 'Add space' }], [
-      title('What kind of space?'),
+    render([homeCrumb(), { label: tr('addSpace.crumb') }], [
+      title(tr('addSpace.what')),
       typeGrid(SPACE_TYPES, t => addSpace({ kind: t.kind, nextTo, side })),
-      actions(button('Cancel', 'btn', cancel)),
+      actions(button(tr('cancel'), 'btn', cancel)),
     ], { view: 'form' });
     return;
   }
@@ -325,7 +328,7 @@ function addSpace({ kind, nextTo, side } = {}) {
   const wIn = numberInput(t.width, { min: 0.5, max: 50 });
   const dIn = numberInput(t.depth, { min: 0.5, max: 50 });
   const msg = el('p', 'form-msg');
-  const save = button(`Add ${t.label.toLowerCase()}`, 'btn btn-primary', submit);
+  const save = button(tr('add'), 'btn btn-primary', submit);
   for (const i of [wIn, dIn]) i.addEventListener('input', update);
 
   let neighborSel, sideSeg, alignSeg, doorChk;
@@ -333,7 +336,7 @@ function addSpace({ kind, nextTo, side } = {}) {
   if (!first) {
     neighborSel = select(house.rooms.map(r => ({ value: r.id, label: r.name })), nextTo);
     alignSeg = segmented(
-      [{ value: 'start', label: 'Start' }, { value: 'center', label: 'Middle' }, { value: 'end', label: 'End' }],
+      ['start', 'center', 'end'].map(v => ({ value: v, label: tr(`align.${v}`) })),
       side ? 'center' : 'start', update);
     sideSeg = segmented(
       [{ value: 'north', label: '↑' }, { value: 'east', label: '→' }, { value: 'south', label: '↓' }, { value: 'west', label: '←' }],
@@ -357,7 +360,7 @@ function addSpace({ kind, nextTo, side } = {}) {
     const ok = !hits.length && r.width >= 0.5 && r.depth >= 0.5;
     viewer.setGhost(r, ok);
     save.disabled = !ok;
-    msg.textContent = hits.length ? `Overlaps “${hits[0].name}”. Try another side or size.` : '';
+    msg.textContent = hits.length ? tr('addSpace.overlaps', { name: hits[0].name }) : '';
   }
 
   async function submit() {
@@ -381,20 +384,20 @@ function addSpace({ kind, nextTo, side } = {}) {
     }
   }
 
-  render([homeCrumb(), { label: `Add ${t.label.toLowerCase()}` }], [
-    title(`${t.icon} New ${t.label.toLowerCase()}`),
-    field('Name', nameIn),
-    row(field('Width (m)', wIn), field('Depth (m)', dIn)),
+  render([homeCrumb(), { label: t.label }], [
+    title(`${t.icon} ${t.label}`),
+    field(tr('form.name'), nameIn),
+    row(field(tr('form.width'), wIn), field(tr('form.depth'), dIn)),
     first
-      ? el('p', 'field-hint', 'This is your first space. You will add the others next to it.')
+      ? el('p', 'field-hint', tr('addSpace.firstHint'))
       : [
-        field('Next to', neighborSel),
-        field('Which side', sideSeg, 'The green preview shows where it goes.'),
-        field('Line it up with the', alignSeg),
-        el('label', 'check-row', doorChk, 'Add a door between them'),
+        field(tr('addSpace.nextTo'), neighborSel),
+        field(tr('addSpace.side'), sideSeg, tr('addSpace.sideHint')),
+        field(tr('addSpace.align'), alignSeg),
+        el('label', 'check-row', doorChk, tr('addSpace.door')),
       ],
     msg,
-    actions(save, button('Cancel', 'btn', cancel)),
+    actions(save, button(tr('cancel'), 'btn', cancel)),
   ].flat(), { view: 'form' });
   update();
   viewer.overview();
@@ -406,7 +409,7 @@ function editRoom(id) {
   const notesIn = textArea(r.notes);
   const wIn = numberInput(r.width, { min: 0.5, max: 50 });
   const dIn = numberInput(r.depth, { min: 0.5, max: 50 });
-  const floorSel = select(FLOORS, r.floor);
+  const floorSel = select(FLOORS.map(v => ({ value: v, label: tr(`floor.${v}`) })), r.floor);
   const colorIn = colorInput(r.floorColor);
   const outdoorChk = checkbox(r.outdoor);
   const doors = structuredClone(r.doors);
@@ -414,15 +417,15 @@ function editRoom(id) {
 
   function drawDoors() {
     doorList.replaceChildren(...doors.map((d, i) => {
-      const wall = select(SIDES, d.wall);
+      const wall = select(SIDES.map(v => ({ value: v, label: tr(`side.${v}`) })), d.wall);
       const off = numberInput(d.offset, { min: 0, max: 50 });
       const wd = numberInput(d.width, { min: 0.3, max: 10 });
       wall.addEventListener('change', () => { d.wall = wall.value; });
       off.addEventListener('input', () => { d.offset = num(off); });
       wd.addEventListener('input', () => { d.width = num(wd, 0.9); });
       return el('div', 'door-row',
-        field('Wall', wall), field('From corner', off), field('Width', wd),
-        button('×', 'icon-btn', () => { doors.splice(i, 1); drawDoors(); }, { title: 'Remove door' }));
+        field(tr('form.wall'), wall), field(tr('form.fromCorner'), off), field(tr('form.doorWidth'), wd),
+        button('×', 'icon-btn', () => { doors.splice(i, 1); drawDoors(); }, { title: tr('form.removeDoor') }));
     }));
   }
   drawDoors();
@@ -437,31 +440,31 @@ function editRoom(id) {
       doors,
     });
     const hits = overlapping(room, next.rooms, id);
-    if (hits.length) return toast(`With that size it overlaps “${hits[0].name}”.`);
+    if (hits.length) return toast(tr('toast.sizeOverlap', { name: hits[0].name }));
     if (await commit(next)) showRoom(id);
   }
 
   async function remove() {
     const n = r.furniture.length;
-    if (!confirm(`Delete “${r.name}”${n ? ` and its ${count(n, 'piece', 'pieces')} of furniture` : ''}? This can't be undone.`)) return;
+    if (!confirm(n ? tr('confirm.deleteSpaceWith', { name: r.name, n }) : tr('confirm.deleteSpace', { name: r.name }))) return;
     const next = structuredClone(house);
     next.rooms = next.rooms.filter(o => o.id !== id);
     if (await commit(next)) showHouse();
   }
 
-  render([homeCrumb(), roomCrumb(r), { label: 'Edit' }], [
-    title(`Edit ${r.name}`),
-    field('Name', nameIn),
-    field('Notes', notesIn),
-    row(field('Width (m)', wIn), field('Depth (m)', dIn)),
-    row(field('Floor', floorSel), field('Floor color', colorIn)),
-    el('label', 'check-row', outdoorChk, 'Outdoor space (no walls)'),
-    sub('Doors'),
-    el('p', 'field-hint', 'Measured from the north or west end of the wall. A door also opens the wall of the space next to it.'),
+  render([homeCrumb(), roomCrumb(r), { label: tr('edit') }], [
+    title(tr('form.editTitle', { name: r.name })),
+    field(tr('form.name'), nameIn),
+    field(tr('form.notes'), notesIn),
+    row(field(tr('form.width'), wIn), field(tr('form.depth'), dIn)),
+    row(field(tr('form.floor'), floorSel), field(tr('form.floorColor'), colorIn)),
+    el('label', 'check-row', outdoorChk, tr('form.outdoor')),
+    sub(tr('form.doors')),
+    el('p', 'field-hint', tr('form.doorsHint')),
     doorList,
-    button('+ Add door', 'link', () => { doors.push({ wall: 'south', offset: 0.3, width: 0.9 }); drawDoors(); }),
-    actions(button('Save', 'btn btn-primary', submit), button('Cancel', 'btn', () => showRoom(id))),
-    el('div', 'more', button('Delete this space', 'link danger', remove)),
+    button(tr('form.addDoor'), 'link', () => { doors.push({ wall: 'south', offset: 0.3, width: 0.9 }); drawDoors(); }),
+    actions(button(tr('save'), 'btn btn-primary', submit), button(tr('cancel'), 'btn', () => showRoom(id))),
+    el('div', 'more', button(tr('form.deleteSpace'), 'link danger', remove)),
   ], { view: 'form' });
 }
 
@@ -469,10 +472,10 @@ function editRoom(id) {
 
 function addFurniture(roomId) {
   const r = index.rooms.get(roomId);
-  render([homeCrumb(), roomCrumb(r), { label: 'Add furniture' }], [
-    title('What do you want to add?'),
+  render([homeCrumb(), roomCrumb(r), { label: tr('addFurniture.crumb') }], [
+    title(tr('addFurniture.what')),
     typeGrid(FURNITURE_PRESETS, p => createFurniture(roomId, p)),
-    actions(button('Cancel', 'btn', () => showRoom(roomId))),
+    actions(button(tr('cancel'), 'btn', () => showRoom(roomId))),
   ], { view: 'form' });
 }
 
@@ -517,7 +520,7 @@ function editFurniture(id) {
   const r = index.rooms.get(f.roomId);
   const nameIn = textInput(f.name);
   const notesIn = textArea(f.notes);
-  const typeSel = select(FURNITURE_TYPES, f.type);
+  const typeSel = select(FURNITURE_TYPES.map(v => ({ value: v, label: tr(`shape.${v}`) })), f.type);
   const wIn = numberInput(f.width, { min: 0.05, max: 20 });
   const dIn = numberInput(f.depth, { min: 0.05, max: 20 });
   const hIn = numberInput(f.height, { min: 0.01, max: 5 });
@@ -536,23 +539,23 @@ function editFurniture(id) {
   }
 
   async function remove() {
-    if (!confirm(`Delete “${f.name}”? This can't be undone.`)) return;
+    if (!confirm(tr('confirm.deleteFurniture', { name: f.name }))) return;
     const next = structuredClone(house);
     const room = findRoom(next, r.id);
     room.furniture = room.furniture.filter(x => x.id !== id);
     if (await commit(next)) showRoom(r.id);
   }
 
-  render([homeCrumb(), roomCrumb(r), { label: f.name, onClick: () => showFurniture(id) }, { label: 'Edit' }], [
-    title(`Edit ${f.name}`),
-    field('Name', nameIn),
-    field('Notes', notesIn),
-    row(field('Shape', typeSel), field('Color', colorIn)),
-    row(field('Width (m)', wIn), field('Depth (m)', dIn), field('Height (m)', hIn)),
-    row(field('Off the floor (m)', eIn), field('Facing', rotSel)),
-    el('p', 'field-hint', 'Facing 0° is toward the bottom of the floor plan. Rotate ↻ does the same a quarter turn at a time.'),
-    actions(button('Save', 'btn btn-primary', submit), button('Cancel', 'btn', () => showFurniture(id))),
-    el('div', 'more', button('Delete this furniture', 'link danger', remove)),
+  render([homeCrumb(), roomCrumb(r), { label: f.name, onClick: () => showFurniture(id) }, { label: tr('edit') }], [
+    title(tr('form.editTitle', { name: f.name })),
+    field(tr('form.name'), nameIn),
+    field(tr('form.notes'), notesIn),
+    row(field(tr('form.shape'), typeSel), field(tr('form.color'), colorIn)),
+    row(field(tr('form.width'), wIn), field(tr('form.depth'), dIn), field(tr('form.height'), hIn)),
+    row(field(tr('form.elevation'), eIn), field(tr('form.facing'), rotSel)),
+    el('p', 'field-hint', tr('form.facingHint')),
+    actions(button(tr('save'), 'btn btn-primary', submit), button(tr('cancel'), 'btn', () => showFurniture(id))),
+    el('div', 'more', button(tr('form.deleteFurniture'), 'link danger', remove)),
   ], { view: 'form' });
 }
 
@@ -563,18 +566,18 @@ function editHouse() {
   const notesIn = textArea(house.notes);
   const hIn = numberInput(house.wallHeight, { min: 1.8, max: 6 });
   const iconSel = select(PLACE_TYPES.map(t => ({ value: t.icon, label: `${t.icon} ${t.label}` })), house.icon);
-  render([homeCrumb(), { label: 'Edit' }], [
-    title('Edit place'),
-    row(field('Name', nameIn), field('Kind', iconSel)),
-    field('Notes', notesIn),
-    field('Ceiling height (m)', hIn),
+  render([homeCrumb(), { label: tr('edit') }], [
+    title(tr('form.editPlace')),
+    row(field(tr('form.name'), nameIn), field(tr('form.kind'), iconSel)),
+    field(tr('form.notes'), notesIn),
+    field(tr('form.ceiling'), hIn),
     actions(
-      button('Save', 'btn btn-primary', async () => {
+      button(tr('save'), 'btn btn-primary', async () => {
         const next = structuredClone(house);
         Object.assign(next, { name: nameIn.value.trim() || house.name, icon: iconSel.value, notes: notesIn.value, wallHeight: num(hIn, 2.5) });
         if (await commit(next)) showHouse();
       }),
-      button('Cancel', 'btn', showHouse),
+      button(tr('cancel'), 'btn', showHouse),
     ),
   ], { view: 'form' });
 }
@@ -596,31 +599,31 @@ async function importFile() {
   try {
     next = normalizeHouse(JSON.parse(await file.text()));
   } catch (err) {
-    return toast(err instanceof HouseError ? `${err.message} ${err.list[0]}` : 'That file is not a HomeLoci home.', 5000);
+    return toast(err instanceof HouseError ? `${err.message} ${err.list[0]}` : tr('toast.badFile'), 5000);
   }
-  if (house.rooms.length > 1 && !confirm(`Replace “${house.name}” with the spaces from the file? What is here now will be lost.`)) return;
+  if (house.rooms.length > 1 && !confirm(tr('confirm.replaceFile', { name: house.name }))) return;
   if (await commit({ ...next, id: house.id }, { reframe: true })) showHouse();
 }
 
 async function startOver() {
-  if (!confirm("Delete all spaces and furniture and start again from just the entrance? This can't be undone. Use Export first if you want a backup.")) return;
+  if (!confirm(tr('confirm.startOver'))) return;
   if (await commit(starterHouse(identity()), { reframe: true })) showHouse();
 }
 
 async function removePlace() {
-  if (!confirm(`Delete “${house.name}” with all its spaces and furniture? This can't be undone.`)) return;
+  if (!confirm(tr('confirm.deletePlace', { name: house.name }))) return;
   try { await deleteHouse(house.id); } catch (err) { console.error(err); }
   location.href = './';
 }
 
 async function loadSample() {
-  if (house.rooms.length > 1 && !confirm(`Replace “${house.name}” with the sample home? What is here now will be lost.`)) return;
+  if (house.rooms.length > 1 && !confirm(tr('confirm.replaceSample', { name: house.name }))) return;
   try {
     const res = await fetch('data/house.json', { cache: 'no-cache' });
     if (await commit({ ...(await res.json()), ...identity() }, { reframe: true })) showHouse();
   } catch (err) {
     console.error(err);
-    toast('Could not load the sample home.');
+    toast(tr('toast.sampleFailed'));
   }
 }
 
@@ -643,7 +646,7 @@ async function start() {
   } catch (err) {
     canSave = false;
     console.error(err);
-    toast('This browser is not letting HomeLoci save. Changes will be lost when you close the page.', 5000);
+    toast(tr('toast.noStorage'), 5000);
   }
   let fresh = !stored;
   try {
@@ -651,7 +654,7 @@ async function start() {
   } catch (err) {
     console.error(err);
     fresh = true;
-    toast('Your saved home could not be read, so this is a new one.', 5000);
+    toast(tr('toast.unreadable'), 5000);
   }
   if (!stored && placeId !== 'home' && canSave) return location.replace('./'); // unknown place
   if (fresh) {
@@ -664,7 +667,7 @@ async function start() {
   refreshMarkers();
   if (house.rooms.length < 2) showHouse();
   else if (!localStorage.getItem('hl-hint-seen')) {
-    toast('Tap a piece of furniture to see what is inside', 5000);
+    toast(tr('toast.tapHint'), 5000);
     localStorage.setItem('hl-hint-seen', '1');
   }
 }
