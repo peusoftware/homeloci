@@ -1,5 +1,6 @@
 // Presets and the geometry rules for placing spaces next to each other.
-import { t } from './i18n.js';
+import { t, lang } from './i18n.js';
+import { CATALOG, CATEGORIES } from './catalog.js';
 
 export const SPACE_TYPES = [
   { kind: 'entrance', label: t('space.entrance'), icon: '🚪', width: 2, depth: 2, floor: 'wood', floorColor: '#c79c70' },
@@ -20,24 +21,25 @@ export const SPACE_TYPES = [
 
 export const spaceType = kind => SPACE_TYPES.find(t => t.kind === kind) || SPACE_TYPES.at(-1);
 
+// every Kenney model, then the simple shapes drawn in code (good for wide cabinets)
 export const FURNITURE_PRESETS = [
-  { key: 'wardrobe', label: t('preset.wardrobe'), icon: '🚪', type: 'box', width: 1.6, depth: 0.6, height: 2.1, color: '#d9c7a8' },
-  { key: 'cabinet', label: t('preset.cabinet'), icon: '🗄️', type: 'box', width: 0.8, depth: 0.45, height: 0.9 },
-  { key: 'drawers', label: t('preset.drawers'), icon: '🧷', type: 'box', width: 0.9, depth: 0.45, height: 0.85, color: '#b08d6a' },
-  { key: 'bookshelf', label: t('preset.bookshelf'), icon: '📚', type: 'shelf', width: 0.9, depth: 0.35, height: 1.9 },
-  { key: 'shelving', label: t('preset.shelving'), icon: '🧰', type: 'shelf', width: 1.2, depth: 0.45, height: 1.9, color: '#8a8f96' },
-  { key: 'counter', label: t('preset.counter'), icon: '🍳', type: 'box', width: 2, depth: 0.6, height: 0.9, color: '#cfc8bb' },
-  { key: 'fridge', label: t('preset.fridge'), icon: '🧊', type: 'box', width: 0.65, depth: 0.65, height: 1.8, color: '#f2f2f0' },
-  { key: 'table', label: t('preset.table'), icon: '🪑', type: 'table', width: 1.4, depth: 0.8, height: 0.75 },
-  { key: 'desk', label: t('preset.desk'), icon: '💻', type: 'table', width: 1.2, depth: 0.6, height: 0.75, color: '#cdb894' },
-  { key: 'round-table', label: t('preset.round-table'), icon: '⭕', type: 'round', width: 0.9, depth: 0.9, height: 0.75 },
-  { key: 'bed', label: t('preset.bed'), icon: '🛏️', type: 'bed', width: 1.6, depth: 2.0, height: 0.55 },
-  { key: 'single-bed', label: t('preset.single-bed'), icon: '🛌', type: 'bed', width: 0.9, depth: 1.9, height: 0.55, color: '#a9c4d8' },
-  { key: 'sofa', label: t('preset.sofa'), icon: '🛋️', type: 'sofa', width: 2, depth: 0.9, height: 0.85 },
-  { key: 'plant', label: t('preset.plant'), icon: '🪴', type: 'plant', width: 0.5, depth: 0.5, height: 1.2 },
-  { key: 'rug', label: t('preset.rug'), icon: '🟫', type: 'rug', width: 1.8, depth: 1.2, height: 0.02 },
-  { key: 'other', label: t('preset.other'), icon: '✏️', type: 'box', width: 0.8, depth: 0.5, height: 0.8 },
+  ...CATALOG.map(c => ({ ...c, key: c.model, label: c.label[lang] || c.label.en })),
+  ...[
+    { key: 'wardrobe', icon: '🚪', type: 'box', width: 1.6, depth: 0.6, height: 2.1, color: '#d9c7a8' },
+    { key: 'cabinet', icon: '🗄️', type: 'box', width: 0.8, depth: 0.45, height: 0.9 },
+    { key: 'drawers', icon: '🧷', type: 'box', width: 0.9, depth: 0.45, height: 0.85, color: '#b08d6a' },
+    { key: 'counter', icon: '🍳', type: 'box', width: 2, depth: 0.6, height: 0.9, color: '#cfc8bb' },
+    { key: 'shelving', icon: '🧰', type: 'shelf', width: 1.2, depth: 0.45, height: 1.9, color: '#8a8f96' },
+    { key: 'bed', icon: '🛏️', type: 'bed', width: 1.6, depth: 2.0, height: 0.55 },
+    { key: 'sofa', icon: '🛋️', type: 'sofa', width: 2, depth: 0.9, height: 0.85 },
+    { key: 'table', icon: '🍽️', type: 'table', width: 1.4, depth: 0.8, height: 0.75 },
+    { key: 'round-table', icon: '⭕', type: 'round', width: 0.9, depth: 0.9, height: 0.75 },
+    { key: 'plant', icon: '🪴', type: 'plant', width: 0.5, depth: 0.5, height: 1.2 },
+    { key: 'rug', icon: '🟫', type: 'rug', width: 1.8, depth: 1.2, height: 0.02 },
+    { key: 'other', icon: '✏️', type: 'box', width: 0.8, depth: 0.5, height: 0.8 },
+  ].map(p => ({ ...p, cat: 'shapes', model: 'none', label: t(`preset.${p.key}`) })),
 ];
+export const FURNITURE_CATEGORIES = [...CATEGORIES, 'shapes'];
 
 export const SIDES = ['north', 'east', 'south', 'west'];
 const OPPOSITE = { north: 'south', south: 'north', east: 'west', west: 'east' };

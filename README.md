@@ -6,7 +6,22 @@ Organize everything you own by placing it in a 3D model of your home:
 House › Room › Furniture › Box › Item.
 
 Plain HTML, CSS and JavaScript. Three.js (loaded from jsDelivr via an import map) is the only library.
+Furniture models come from Kenney's [Furniture Kit](https://kenney.nl/assets/furniture-kit) (CC0, no credit
+required, credited anyway), in `models/kenney/`.
 No build step, no backend.
+
+## Finding your things
+
+- **Add item** (in a space, a piece of furniture, or the Rooms panel): a name, where it is
+  (a space, and optionally the piece of furniture in it), notes and a photo from the phone camera.
+  Photos are shrunk to 1280 px JPEG and kept in the browser.
+- The **search bar** at the top finds items, furniture and spaces by name and notes, ignoring
+  accents and case (`chave` finds "Chaves"). Picking a result flies the camera there and lights
+  up the piece of furniture. Press `/` to jump to it. When nothing matches, it offers to add it.
+- **Move to…** on an item changes where it is without retyping it.
+- **Mark the exact spot** on an item, then tap the place in 3D: a nail on the wall, a corner of
+  the floor, the top of a shelf. A pin stays there, and search flies straight to it.
+  Tapping a pin opens its item.
 
 ## Building your home in the app
 
@@ -39,13 +54,18 @@ Then open <http://127.0.0.1:8080>. To try it on your phone, serve on your LAN IP
 | `index.html`, `css/landing.css`, `js/places.js` | Start page with the place cards. Forwards `/?box=…` links to the app. |
 | `app.html`, `css/app.css` | The 3D app. |
 | `js/house.js` | Checks a home (the JSON format below) and fills in defaults. |
-| `js/store.js` | Saves the home in IndexedDB. The place to plug in a sync backend later. |
+| `js/store.js` | Saves places and photos in IndexedDB. The place to plug in a sync backend later. |
 | `js/model.js` | Space and furniture presets, placing a space next to another, doors. |
 | `js/ui.js` | Small DOM helpers for the panel forms. |
 | `js/viewer.js` | Three.js scene: diorama, cut-away walls, picking, camera fly-to. |
-| `js/furniture.js` | Furniture shapes (cabinet, bed, sofa, plant…). |
+| `js/furniture.js` | Simple furniture shapes, shown while a model loads or when chosen. |
+| `js/catalog.js` | All 140 models of the kit: category, real-world size, labels in EN/PT/ES. Generated from the kit (the kit is half scale, so sizes are doubled). |
+| `js/models.js` | Loads a model and fits it to the piece's width, height and depth. |
+| `models/kenney/` | The kit's 140 `.glb` models, their thumbnails (`thumbs/`) and Kenney's license. |
 | `js/textures.js` | Floor textures drawn in code (wood, tile, carpet). |
-| `js/app.js` | Panel UI (House › Space › Furniture) and the editors. |
+| `js/app.js` | Panel UI (House › Space › Furniture › Item), the editors and the search bar. |
+| `js/search.js` | Search by name and notes, accent- and case-insensitive. |
+| `js/photos.js` | Shrinks camera photos and reads them back from IndexedDB. |
 | `data/house.json` | Sample home (Rooms › Load the sample home, on an empty home). |
 
 ## Home file format (Export / Import, `data/house.json`)
@@ -68,7 +88,8 @@ All sizes are in **meters**. The origin is the **north-west corner** of the home
       "width": 5,           // along x (west → east)
       "depth": 4,           // along z (north → south)
       "kind": "living",     // optional: entrance, living, bedroom, kitchen, bathroom, leisure… (icon and defaults)
-      "outdoor": false,     // optional: true = no walls (garden, leisure area, balcony)
+      "outdoor": false,     // optional: true = outdoor (garden, leisure area, balcony)
+      "sides": { "north": "wall", "east": "railing", "south": "wall", "west": "open" }, // optional: wall, railing or open per side; default walls indoors, open outdoors
       "floor": "wood",      // wood | tile | carpet | stone | grass | plain (default wood)
       "floorColor": "#d6ad7e",
       "doors": [
@@ -81,11 +102,13 @@ All sizes are in **meters**. The origin is the **north-west corner** of the home
           "id": "bookshelf",          // unique across the whole home
           "name": "Bookshelf",
           "type": "shelf",            // box | round | table | shelf | bed | sofa | plant | rug
+          "model": "bookcaseOpen",    // optional: a model from js/catalog.js, or "none" for the simple shape.
+                                      // Left out, beds, sofas, plants, rugs and tables get a model by type
           "x": 0.2, "z": 0.1,         // north-west corner of its footprint, from the room's corner
           "width": 1.0, "depth": 0.35, "height": 2.0,
           "elevation": 0,             // optional, height off the floor (wall cabinets)
           "rotation": 0,              // optional, degrees clockwise seen from above (the front faces south at 0)
-          "color": "#8a6f52",         // optional
+          "color": "#8a6f52",         // optional; on a model it recolors the main part (fabric, wood…)
           "notes": ""                 // optional
         }
       ]
@@ -104,6 +127,12 @@ Tips:
 - `bed` height is the top of the mattress; `sofa` height is the top of the backrest;
   `rug` needs no height.
 - If something is wrong in the file, the app lists the problems instead of the 3D view.
+- Items sit next to `rooms`: `"items": [{ "id": "keys", "name": "Keys", "notes": "", "photos": [],
+  "where": { "room": "living", "furniture": "tv-stand" } }]` (`furniture` may be `null`).
+  `where.spot` (optional) is the pinned point, `{ "x", "y", "z" }` in meters from the space's
+  north-west corner (`y` = height), plus the surface direction `nx`/`ny`/`nz` and `on`
+  (`wall`, `floor` or `furniture`).
+  An exported file also carries the photos as data URLs under `photoData`.
 
 ## Deploy (GitHub Pages)
 
@@ -115,6 +144,6 @@ containing `homeloci.com`. All paths are relative, so it also works from `user.g
 
 1. ~~Landing page~~
 2. ~~Rooms and furniture from JSON, in 3D~~
-3. Boxes and items with photos (IndexedDB, phone camera)
-4. Search that highlights where an item is
+3. Items with photos (IndexedDB, phone camera) — done; boxes still to come
+4. ~~Search that highlights where an item is~~
 5. Box links for NFC stickers (`/?box=B3`)

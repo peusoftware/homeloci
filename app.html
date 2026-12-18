@@ -21,7 +21,14 @@
 
   <header class="bar">
     <a class="brand" href="./" data-i18n-title="bar.homeTitle" title="All places"><img src="assets/icon.svg" alt="HomeLoci" width="32" height="32"></a>
-    <h1 id="house-name" class="house-name" data-i18n="loading">Loading…</h1>
+    <h1 id="house-name" class="house-name" role="button" tabindex="0" data-i18n-title="rename" data-i18n="loading">Loading…</h1>
+    <div class="search" role="search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input id="search" class="search-input" type="search" autocomplete="off" enterkeyhint="search"
+        placeholder="What are you looking for?" data-i18n-placeholder="search.placeholder"
+        aria-label="Search" data-i18n-aria="search.label" aria-controls="search-results" aria-expanded="false">
+      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+    </div>
     <div class="bar-actions">
       <button id="btn-walls" class="chip" type="button" aria-pressed="false" title="Show all walls at full height" data-i18n="bar.walls" data-i18n-title="bar.wallsTitle">Walls</button>
       <button id="btn-overview" class="chip" type="button" title="Show the whole home (or double-tap the background)" data-i18n="bar.center" data-i18n-title="bar.centerTitle">⌂ Center</button>

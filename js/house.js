@@ -4,8 +4,11 @@
 // the north-west corner of their footprint (room-relative for furniture).
 
 import { FURNITURE_TYPES as TYPES } from './furniture.js';
+import { MODELS } from './models.js';
 
 const WALLS = ['north', 'south', 'east', 'west'];
+// what each side of a space has: a full wall, a low railing, or nothing
+export const SIDE_KINDS = ['wall', 'railing', 'open'];
 export const FLOORS = ['wood', 'tile', 'carpet', 'stone', 'grass', 'plain'];
 
 export async function loadHouse(url) {
@@ -45,6 +48,7 @@ export function normalizeHouse(raw) {
     wallHeight: raw.wallHeight ?? 2.5,
     wallThickness: raw.wallThickness ?? 0.1,
     rooms: [],
+    items: [],
   };
   num(house.wallHeight, 'wallHeight', { min: 0.5 });
   num(house.wallThickness, 'wallThickness', { min: 0.01 });
@@ -66,8 +70,11 @@ export function normalizeHouse(raw) {
       outdoor: !!r.outdoor,
       floor: r.floor || (r.outdoor ? 'grass' : 'wood'),
       floorColor: r.floorColor || (r.outdoor ? '#9cc27f' : '#d9b48a'),
+      // older files have no "sides": indoor spaces are walled all round, outdoor ones open
+      sides: Object.fromEntries(WALLS.map(w => [w, r.sides?.[w] ?? (r.outdoor ? 'open' : 'wall')])),
       doors: [], furniture: [],
     };
+    for (const w of WALLS) need(SIDE_KINDS.includes(room.sides[w]), `${rp}.sides.${w} must be one of ${SIDE_KINDS.join(', ')}`);
     need(FLOORS.includes(room.floor), `${rp}.floor must be one of ${FLOORS.join(', ')}`);
 
     (r.doors || []).forEach((d, di) => {
@@ -91,12 +98,39 @@ export function normalizeHouse(raw) {
         type, x: f.x, z: f.z, width: f.width, depth: f.depth, height,
         elevation: f.elevation ?? 0, rotation: f.rotation ?? 0,
         color: f.color || null,
+        model: f.model === 'none' || MODELS[f.model] ? f.model : null,
         roomId: room.id,
       });
     });
 
     house.rooms.push(room);
   });
+
+  // Things you own. Each one is somewhere: a space, and optionally a piece of furniture in it.
+  // A space or piece that no longer exists is let go of instead of failing the whole file.
+  const roomById = new Map(house.rooms.map(r => [r.id, r]));
+  if (need(Array.isArray(raw.items ?? []), '"items" must be a list')) {
+    (raw.items ?? []).forEach((it, ii) => {
+      const ip = `items[${ii}]${it?.name ? ` (${it.name})` : ''}`;
+      uniqueId(it?.id, ip);
+      if (!need(typeof it?.name === 'string' && it.name.trim() !== '', `${ip}.name is required`)) return;
+      const room = roomById.get(it.where?.room) || null;
+      const furniture = room?.furniture.some(f => f.id === it.where?.furniture) ? it.where.furniture : null;
+      // the exact point, relative to the space's north-west corner (y = height above the floor)
+      const s = it.where?.spot;
+      const fin = v => typeof v === 'number' && Number.isFinite(v);
+      const spot = room && s && fin(s.x) && fin(s.y) && fin(s.z)
+        ? { x: s.x, y: s.y, z: s.z, nx: fin(s.nx) ? s.nx : 0, ny: fin(s.ny) ? s.ny : 1, nz: fin(s.nz) ? s.nz : 0,
+          on: ['wall', 'floor', 'furniture'].includes(s.on) ? s.on : 'floor' }
+        : null;
+      house.items.push({
+        id: it.id, name: it.name.trim(), notes: it.notes || '',
+        photos: Array.isArray(it.photos) ? it.photos.filter(p => typeof p === 'string') : [],
+        where: { room: room?.id ?? null, furniture, spot },
+        createdAt: it.createdAt || null,
+      });
+    });
+  }
 
   if (errors.length) throw new HouseError(errors);
   return house;

@@ -2,6 +2,7 @@
 // footprint at floor level. The back of the piece faces -z (north at rotation 0).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { modelFor, fittedModel } from './models.js';
 
 export const FURNITURE_TYPES = ['box', 'round', 'table', 'shelf', 'bed', 'sofa', 'plant', 'rug'];
 
@@ -14,7 +15,8 @@ const WOOD = '#b08d6a';
 const LINEN = '#fbf7ef';
 const POT = '#d0805a';
 
-export function buildFurniture(f) {
+// onModel(g) runs once a 3D model has replaced the simple shape
+export function buildFurniture(f, onModel) {
   const g = new THREE.Group();
   const color = f.color || DEFAULT_COLORS[f.type];
   const mat = (c = color, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...extra });
@@ -32,6 +34,14 @@ export function buildFurniture(f) {
   (BUILDERS[f.type] || BUILDERS.box)({ W, D, H, color, rbox, mat, g });
 
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const name = modelFor(f);
+  if (name) {
+    fittedModel(name, f).then(m => {
+      g.clear();
+      g.add(m);
+      onModel?.(g);
+    }).catch(err => console.warn(`HomeLoci: model ${name} did not load`, err));
+  }
   return g;
 }
 

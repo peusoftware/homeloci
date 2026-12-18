@@ -115,5 +115,12 @@
         {"id": "shelving-b", "name": "Shelving B", "type": "shelf", "x": 1.5, "z": 0.6, "width": 0.85, "depth": 0.45, "height": 2.0, "rotation": 90}
       ]
     }
+  ],
+  "items": [
+    {"id": "keys", "name": "Keys", "notes": "In the bowl on the TV stand.", "where": {"room": "living", "furniture": "tv-stand"}},
+    {"id": "passport", "name": "Passport", "notes": "Blue folder, top drawer.", "where": {"room": "bedroom", "furniture": "nightstand"}},
+    {"id": "drill", "name": "Drill", "notes": "Bottom shelf, in its case.", "where": {"room": "storage", "furniture": "shelving-a"}},
+    {"id": "umbrella", "name": "Umbrella", "where": {"room": "hall", "furniture": "coat-rack"}},
+    {"id": "christmas-lights", "name": "Christmas lights", "notes": "Red box, top shelf.", "where": {"room": "storage", "furniture": "shelving-b"}}
   ]
 }

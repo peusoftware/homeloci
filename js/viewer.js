@@ -15,9 +15,11 @@ const START_AZIMUTH = THREE.MathUtils.degToRad(32);
 const WALL_SIDE = '#f6efe4';
 const WALL_CAP = '#b39a7a';
 const PLINTH_SIDE = '#c9ae8b';
+const RAIL_COLOR = '#7a6550';
+const RAIL_HEIGHT = 1.0;
 const GRID = 0.05;         // drag snapping grid (m)
 
-export function createViewer(container, { onPick, onDragEnd } = {}) {
+export function createViewer(container, { onPick, onDragEnd, pinPreview } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
@@ -83,6 +85,16 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
   ghost.visible = false;
   scene.add(ghost);
 
+  // pins: the exact spot of items (a nail on the wall, a corner of a shelf)
+  const pinGroup = new THREE.Group();
+  scene.add(pinGroup);
+  const PIN_MAT = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.5 });
+  const PIN_ON = new THREE.MeshStandardMaterial({ color: HIGHLIGHT, emissive: HIGHLIGHT, emissiveIntensity: 0.6 });
+  const PIN_HIT = new THREE.MeshBasicMaterial({ visible: false });
+  let activePin = null; // world position of the highlighted pin
+  const pinRecs = new Map(); // id -> { head, name }
+  let hoverPin = null;
+
   let house = null;
   let bounds = new THREE.Box3();
   let walls = [];            // { mesh, nx, nz, exterior, lintel, y0, y1, h, target }
@@ -104,6 +116,7 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
     const wallMat = [WALL_SIDE, WALL_SIDE, WALL_CAP, WALL_SIDE, WALL_SIDE, WALL_SIDE]
       .map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
     const plinthMat = new THREE.MeshStandardMaterial({ color: PLINTH_SIDE, roughness: 1 });
+    const railMat = new THREE.MeshStandardMaterial({ color: RAIL_COLOR, roughness: 0.7 });
     const indoor = house.rooms.filter(r => !r.outdoor);
     const inIndoor = (x, z) => indoor.some(r => x > r.x && x < r.x + r.width && z > r.z && z < r.z + r.depth);
 
@@ -126,15 +139,20 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
       floor.userData = { kind: 'room', id: r.id };
       group.add(floor);
 
-      // walls sit inside the room, half a thickness in from its edge; outdoor spaces have none
+      // each side has a wall, a railing or nothing; both sit half a thickness in from the edge
       const x0 = r.x, x1 = r.x + r.width, z0 = r.z, z1 = r.z + r.depth;
-      if (!r.outdoor) {
-        const ctx = { group, t, doors, wallMat, inIndoor };
-        addWall(ctx, 'x', z0 + t / 2, x0, x1, 0, -1);
-        addWall(ctx, 'x', z1 - t / 2, x0, x1, 0, 1);
-        addWall(ctx, 'z', x0 + t / 2, z0 + t, z1 - t, -1, 0);
-        addWall(ctx, 'z', x1 - t / 2, z0 + t, z1 - t, 1, 0);
-      }
+      const s = r.sides;
+      const ctx = { group, t, doors, wallMat, railMat, inIndoor };
+      const side = (kind, ...args) => {
+        if (kind === 'wall') addWall(ctx, ...args);
+        else if (kind === 'railing') addRailing(ctx, ...args);
+      };
+      // east and west sides fit between the north and south ones when those are there
+      const zFrom = z0 + (s.north !== 'open' ? t : 0), zTo = z1 - (s.south !== 'open' ? t : 0);
+      side(s.north, 'x', z0 + t / 2, x0, x1, 0, -1);
+      side(s.south, 'x', z1 - t / 2, x0, x1, 0, 1);
+      side(s.west, 'z', x0 + t / 2, zFrom, zTo, -1, 0);
+      side(s.east, 'z', x1 - t / 2, zFrom, zTo, 1, 0);
 
       const label = document.createElement('button');
       label.className = 'room-label';
@@ -232,8 +250,46 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
     if (H > DOOR_HEIGHT + 0.05) for (const [a, b] of cuts) make(a, b, DOOR_HEIGHT, H, true);
   }
 
+  // A low railing: posts at the ends, thin bars, a handrail on top. Doors leave a gap in it.
+  function addRailing({ group, t, doors, railMat }, axis, line, from, to) {
+    const cuts = doors
+      .filter(d => d.axis === axis && Math.abs(d.line - line) <= t * 1.01)
+      .map(d => [Math.max(from, d.from), Math.min(to, d.to)])
+      .filter(([a, b]) => b - a > 0.01)
+      .sort((a, b) => a[0] - b[0]);
+    let cursor = from;
+    const pieces = [];
+    for (const [a, b] of cuts) {
+      if (a > cursor) pieces.push([cursor, a]);
+      cursor = Math.max(cursor, b);
+    }
+    if (to > cursor) pieces.push([cursor, to]);
+
+    const put = (len, h, w, along, y) => {
+      const geo = axis === 'x' ? new THREE.BoxGeometry(len, h, w) : new THREE.BoxGeometry(w, h, len);
+      const m = new THREE.Mesh(geo, railMat);
+      if (axis === 'x') m.position.set(along, y, line); else m.position.set(line, y, along);
+      m.castShadow = true;
+      m.userData = { kind: 'wall' };
+      group.add(m);
+    };
+    for (const [a, b] of pieces) {
+      const len = b - a;
+      if (len < 0.05) continue;
+      put(len, 0.06, Math.max(t, 0.07), (a + b) / 2, RAIL_HEIGHT - 0.03); // handrail
+      put(len, 0.04, 0.04, (a + b) / 2, 0.12);                             // bottom rail
+      put(0.07, RAIL_HEIGHT, 0.07, a + 0.035, RAIL_HEIGHT / 2);              // end posts
+      put(0.07, RAIL_HEIGHT, 0.07, b - 0.035, RAIL_HEIGHT / 2);
+      const bars = Math.max(1, Math.round(len / 0.14));
+      for (let i = 1; i < bars; i++) put(0.025, RAIL_HEIGHT - 0.12, 0.025, a + (len * i) / bars, (RAIL_HEIGHT + 0.06) / 2);
+    }
+  }
+
   function addFurniture(group, room, f) {
-    const g = buildFurniture(f);
+    const g = buildFurniture(f, () => {
+      if (f.id === selectedId || f.id === hoverId) paint(f.id);
+      dirty = true;
+    });
     const rot = THREE.MathUtils.degToRad(f.rotation);
     const fw = Math.abs(f.width * Math.cos(rot)) + Math.abs(f.depth * Math.sin(rot));
     const fd = Math.abs(f.width * Math.sin(rot)) + Math.abs(f.depth * Math.cos(rot));
@@ -302,11 +358,17 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
       placeBeacon();
       if (prev !== selectedId && !quiet) pop = { id: selectedId, t0: performance.now() };
     }
-    beacon.visible = !!selectedId;
+    beacon.visible = !!selectedId || !!activePin;
+    if (activePin) placeBeacon();
     dirty = true;
   }
 
   function placeBeacon() {
+    if (activePin) {
+      beacon.position.set(activePin.x, activePin.y + 0.32, activePin.z);
+      beacon.userData.baseY = beacon.position.y;
+      return;
+    }
     const rec = furniture.get(selectedId);
     if (!rec) return;
     const p = rec.group.getWorldPosition(new THREE.Vector3());
@@ -331,7 +393,17 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
     hoverId = id;
     if (prev) paint(prev);
     if (id) paint(id);
+    renderer.domElement.style.cursor = draggable ? 'grab' : id || hoverPin ? 'pointer' : '';
+  }
+
+  // a pin under the mouse grows a little and shows the item's name
+  function setHoverPin(id) {
+    if (id === hoverPin) return;
+    if (hoverPin) pinRecs.get(hoverPin)?.head.scale.setScalar(1);
+    hoverPin = id;
+    if (id) pinRecs.get(id)?.head.scale.setScalar(1.45);
     renderer.domElement.style.cursor = draggable ? 'grab' : id ? 'pointer' : '';
+    dirty = true;
   }
 
   // ---------- preview of a new space ----------
@@ -438,11 +510,78 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
     flyTo(b, 44, { margin: 1.0 });
   }
 
+  // close-up of one spot, with a bit of the room around it
+  function focusPoint(p) {
+    const c = new THREE.Vector3(p.x, p.y, p.z);
+    const b = new THREE.Box3(c.clone().addScalar(-1.3), c.clone().addScalar(1.3));
+    flyTo(b, 46, { margin: 1.0 });
+  }
+
+  // list: [{ id, x, y, z, nx, ny, nz, active }] in world coordinates
+  function setPins(list) {
+    pinGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    pinGroup.clear();
+    pinRecs.clear();
+    hoverPin = null;
+    activePin = null;
+    for (const p of list) {
+      const n = new THREE.Vector3(p.nx ?? 0, p.ny ?? 1, p.nz ?? 0).normalize();
+      const at = new THREE.Vector3(p.x, p.y, p.z);
+      const g = new THREE.Group();
+      g.userData = { kind: 'pin', id: p.id };
+      const r = p.active ? 0.07 : 0.045;
+      // a short stem out of the surface, with a round head (like a pushpin)
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 8), p.active ? PIN_ON : PIN_MAT);
+      stem.position.copy(at).addScaledVector(n, 0.04);
+      stem.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), p.active ? PIN_ON : PIN_MAT);
+      head.position.copy(at).addScaledVector(n, 0.08 + r * 0.6);
+      head.castShadow = true;
+      const hit = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), PIN_HIT); // easier to tap
+      hit.position.copy(head.position);
+      g.add(stem, head, hit);
+      pinGroup.add(g);
+      pinRecs.set(p.id, { head, name: p.name || '', photo: p.photo || null });
+      if (p.active) activePin = head.position.clone();
+    }
+    beacon.visible = !!selectedId || !!activePin;
+    if (beacon.visible) placeBeacon();
+    dirty = true;
+  }
+
+  // While on, a tap anywhere on the home reports the surface point instead of picking.
+  let pointMode = null;
+  function pickPoint(cb) {
+    pointMode = cb;
+    renderer.domElement.style.cursor = cb ? 'crosshair' : '';
+  }
+
+  function surfacePoint(clientX, clientY) {
+    aim(clientX, clientY);
+    for (const h of raycaster.intersectObjects(world.children, true)) {
+      if (!h.object.visible || !h.face) continue;
+      let o = h.object, kind = null, furnitureId = null, roomId = null;
+      for (; o; o = o.parent) {
+        const k = o.userData.kind;
+        if (k === 'furniture' && !furnitureId) { furnitureId = o.userData.id; kind ??= 'furniture'; }
+        if ((k === 'wall' || k === 'room') && !kind) kind = k === 'wall' ? 'wall' : 'floor';
+        if (k === 'roomGroup') { roomId = o.userData.id; break; }
+      }
+      if (!roomId) continue;
+      const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+      // the top of a cut-away wall is not a real surface: ask for full walls instead
+      const lowered = walls.find(w => w.mesh === h.object && !w.lintel && w.h < house.wallHeight - 0.01);
+      if (kind === 'wall' && lowered && n.y > 0.9) return { cap: true };
+      return { point: h.point.clone(), normal: n, roomId, furnitureId, on: kind || 'floor' };
+    }
+    return null;
+  }
+
   // ---------- picking ----------
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  const PICKABLE = new Set(['furniture', 'room', 'wall']);
+  const PICKABLE = new Set(['furniture', 'room', 'wall', 'pin']);
 
   function aim(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -452,6 +591,12 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
 
   function pick(clientX, clientY) {
     aim(clientX, clientY);
+    const pinHit = raycaster.intersectObjects(pinGroup.children, true)[0];
+    if (pinHit) {
+      let o = pinHit.object;
+      while (o && o.userData.kind !== 'pin') o = o.parent;
+      if (o) return { kind: 'pin', id: o.userData.id };
+    }
     for (const h of raycaster.intersectObjects(world.children, true)) {
       let o = h.object;
       while (o && !PICKABLE.has(o.userData.kind)) o = o.parent;
@@ -554,7 +699,7 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
   renderer.domElement.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
     tween = null; // the user takes over the camera
-    hoverEvt = null; setHover(null); tip.hidden = true;
+    hoverEvt = null; setHover(null); setHoverPin(null); tip.hidden = true;
   });
   renderer.domElement.addEventListener('pointerup', e => {
     if (!down || down.id !== e.pointerId) return;
@@ -562,6 +707,11 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
     const quick = performance.now() - down.t < 600;
     down = null;
     if (moved > 8 || !quick) return;
+    if (pointMode) {
+      const s = surfacePoint(e.clientX, e.clientY);
+      if (s) pointMode(s);
+      return;
+    }
     const hit = pick(e.clientX, e.clientY);
     // double tap on the empty background: back to the whole home
     const now = performance.now();
@@ -573,23 +723,35 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
   // hover name tag (mouse only)
   let hoverEvt = null;
   renderer.domElement.addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse' && !e.buttons && !drag) hoverEvt = e;
+    if (e.pointerType === 'mouse' && !e.buttons && !drag && !pointMode) hoverEvt = e;
   });
-  renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; setHover(null); tip.hidden = true; });
+  renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; setHover(null); setHoverPin(null); tip.hidden = true; });
 
   function updateHover() {
     if (!hoverEvt) return;
     const e = hoverEvt;
     hoverEvt = null;
     const hit = pick(e.clientX, e.clientY);
+    const pinId = hit.kind === 'pin' ? hit.id : null;
+    setHoverPin(pinId);
     const id = hit.kind === 'furniture' ? hit.id : null;
     setHover(id);
-    if (id) {
+    const name = pinId ? `📍 ${pinRecs.get(pinId)?.name}` : id ? furniture.get(id).data.name : null;
+    if (name) {
       const rect = container.getBoundingClientRect();
-      tip.textContent = furniture.get(id).data.name;
+      const key = pinId ? `pin:${pinId}` : `f:${id}`;
+      if (tip.dataset.key !== key) {
+        // a pin shows its item's photo above the name, when it has one
+        const photo = pinId && pinRecs.get(pinId)?.photo;
+        const img = photo && pinPreview?.(photo);
+        tip.replaceChildren(...(img ? [img] : []), document.createTextNode(name));
+        tip.classList.toggle('tip-photo', !!img);
+        tip.dataset.key = key;
+      }
       tip.style.transform = `translate(${e.clientX - rect.left + 14}px, ${e.clientY - rect.top + 14}px)`;
     }
-    tip.hidden = !id;
+    tip.hidden = !name;
+    if (!name) tip.dataset.key = '';
   }
 
   // ---------- loop ----------
@@ -718,7 +880,8 @@ export function createViewer(container, { onPick, onDragEnd } = {}) {
   requestAnimationFrame(frame);
 
   return {
-    load, select, setWalls, overview, focusRoom, focusFurniture, setInsets, setGhost, setDraggable, setMarkers, recenter,
+    load, select, setWalls, overview, focusRoom, focusFurniture, focusPoint, setInsets, setGhost, setDraggable, setMarkers, recenter,
+    setPins, pickPoint,
     get wallMode() { return wallMode; },
   };
 }

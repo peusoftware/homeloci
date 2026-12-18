@@ -1,5 +1,5 @@
 // Start page: one card per place (home, office, mom's house…) and a card to add a new one.
-import { listHouses, saveHouse } from './store.js';
+import { listHouses, saveHouse, getHouse } from './store.js';
 import { PLACE_TYPES, starterHouse, uid } from './model.js';
 import { t, translatePage, languagePicker } from './i18n.js';
 
@@ -13,6 +13,9 @@ const form = document.getElementById('new-place-form');
 const nameIn = document.getElementById('np-name');
 const kinds = document.getElementById('np-kinds');
 let kind = PLACE_TYPES[0];
+let editing = null; // the place being renamed, or null when creating one
+const dialogTitle = dialog.querySelector('h2');
+const submitBtn = form.querySelector('[type=submit]');
 
 const SVG = 'http://www.w3.org/2000/svg';
 const link = id => `app.html?place=${encodeURIComponent(id)}`;
@@ -32,6 +35,15 @@ async function render() {
 }
 
 function card(p) {
+  const wrap = document.createElement('div');
+  wrap.className = 'place-wrap';
+  const pen = document.createElement('button');
+  pen.type = 'button';
+  pen.className = 'place-edit';
+  pen.textContent = '✏️';
+  pen.title = t('rename');
+  pen.setAttribute('aria-label', `${t('rename')}: ${p.name || t('places.untitled')}`);
+  pen.addEventListener('click', () => openDialog(p));
   const a = document.createElement('a');
   a.className = 'place';
   a.href = link(p.id);
@@ -40,13 +52,16 @@ function card(p) {
   art.append(p.rooms?.length ? plan(p.rooms) : Object.assign(document.createElement('span'), { className: 'big', textContent: p.icon || '🏠' }));
   const spaces = p.rooms?.length || 0;
   const pieces = (p.rooms || []).reduce((n, r) => n + (r.furniture?.length || 0), 0);
+  const items = p.items?.length || 0;
   const info = document.createElement('div');
   info.className = 'place-info';
   info.innerHTML = '<div class="place-name"></div><div class="place-meta"></div>';
   info.firstChild.textContent = `${p.icon || '🏠'} ${p.name || t('places.untitled')}`;
-  info.lastChild.textContent = p.fresh ? t('places.tapToStart') : `${t('spaces', { n: spaces })} · ${t('pieces', { n: pieces })}`;
+  info.lastChild.textContent = p.fresh ? t('places.tapToStart')
+    : [t('spaces', { n: spaces }), items ? t('items', { n: items }) : t('pieces', { n: pieces })].join(' · ');
   a.append(art, info);
-  return a;
+  wrap.append(a, pen);
+  return wrap;
 }
 
 function newCard() {
@@ -83,9 +98,12 @@ function plan(rooms) {
 
 // ---------- new place ----------
 
-function openDialog() {
-  kind = PLACE_TYPES[0];
-  nameIn.value = '';
+function openDialog(place = null) {
+  editing = place;
+  kind = (place && PLACE_TYPES.find(pt => pt.icon === place.icon)) || PLACE_TYPES[0];
+  nameIn.value = place?.name || '';
+  dialogTitle.textContent = t(place ? 'dialog.editTitle' : 'dialog.title');
+  submitBtn.textContent = t(place ? 'save' : 'dialog.create');
   drawKinds();
   dialog.showModal();
   nameIn.focus();
@@ -101,7 +119,7 @@ function drawKinds() {
     b.firstChild.textContent = pt.icon;
     b.append(pt.label);
     b.addEventListener('click', () => {
-      const prevDefault = !nameIn.value || PLACE_TYPES.some(x => x.label === nameIn.value);
+      const prevDefault = !editing && (!nameIn.value || PLACE_TYPES.some(x => x.label === nameIn.value));
       kind = pt;
       if (prevDefault && pt.key !== 'other') nameIn.value = pt.label;
       drawKinds();
@@ -115,6 +133,19 @@ document.getElementById('np-cancel').addEventListener('click', () => dialog.clos
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const name = nameIn.value.trim() || kind.label;
+  if (editing) {
+    try {
+      const saved = await getHouse(editing.id);
+      await saveHouse(saved ? { ...saved, name, icon: kind.icon } : starterHouse({ id: editing.id, name, icon: kind.icon }));
+    } catch (err) {
+      console.error(err);
+      alert(t('dialog.cantSave'));
+      return;
+    }
+    dialog.close();
+    render();
+    return;
+  }
   const id = uid(name);
   try {
     await saveHouse(starterHouse({ id, name, icon: kind.icon }));
